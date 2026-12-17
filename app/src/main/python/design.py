@@ -80,13 +80,11 @@ def _situation(seg, ms, tomorrow):
         s["prog"] = 1.0
         coming = [y for y in tomorrow if y.lesson]
         first = coming[0]
-        s["label"] = "ЗАВТРА В " + week.hm(first.a)
-        s["name"] = first.name
-        s["meta"] = ("каб. " + first.room) if first.room.strip() else "первый урок"
+        s["label"] = "УРОКИ ЗАКОНЧИЛИСЬ"
+        s["name"] = "Хорошего вечера!"
         last = next((y for y in reversed(seg) if y.lesson), None)
         s["prev"] = _prev_text(last, False)
-        second = coming[1] if len(coming) > 1 else None
-        s["next"] = _next_text(second, "завтра в " + week.hm(second.a) if second else "")
+        s["next"] = _next_text(first, "завтра в " + week.hm(first.a))
     return s
 
 
