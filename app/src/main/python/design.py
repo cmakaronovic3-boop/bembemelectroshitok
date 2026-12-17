@@ -47,7 +47,7 @@ def _next_text(n, when):
     return "ДАЛЬШЕ", "это последний урок"
 
 
-def _situation(seg, ms):
+def _situation(seg, ms, tomorrow):
     """Что сейчас происходит и какие подписи показать."""
     s = dict(label="", pill="", name="", meta="", rem=-1, prog=0.0, until=30 * 60000)
     ci = next((i for i, x in enumerate(seg) if x.a * 60000 <= ms < x.b * 60000), -1)
@@ -76,13 +76,17 @@ def _situation(seg, ms):
         s["prev"] = _prev_text(None, False)
         s["next"] = _next_text(seg[0], "в " + week.hm(seg[0].a))
     else:
-        s["label"] = "УРОКИ ЗАКОНЧИЛИСЬ"
+        # уроки кончились: показываем расписание следующего дня
         s["prog"] = 1.0
-        s["name"] = "Хорошего вечера!"
+        coming = [y for y in tomorrow if y.lesson]
+        first = coming[0]
+        s["label"] = "ЗАВТРА В " + week.hm(first.a)
+        s["name"] = first.name
+        s["meta"] = ("каб. " + first.room) if first.room.strip() else "первый урок"
         last = next((y for y in reversed(seg) if y.lesson), None)
-        first = next((y for y in seg if y.lesson), None)
         s["prev"] = _prev_text(last, False)
-        s["next"] = _next_text(first, "завтра в " + week.hm(first.a) if first else "")
+        second = coming[1] if len(coming) > 1 else None
+        s["next"] = _next_text(second, "завтра в " + week.hm(second.a) if second else "")
     return s
 
 
@@ -96,7 +100,7 @@ def render(raw, now_ms, offset_ms, w_dp, h_dp, density):
     now_ms = int(now_ms)
     dow, ms = week.local_parts(now_ms, int(offset_ms))
     seg = week.segments(week.day_schedule(raw, dow))
-    s = _situation(seg, ms)
+    s = _situation(seg, ms, week.segments(week.day_schedule(raw, (dow + 1) % 7)))
 
     d = float(density)
     inner = float(w_dp) - 40.0
