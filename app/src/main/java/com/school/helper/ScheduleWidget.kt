@@ -118,8 +118,8 @@ class ScheduleWidget : AppWidgetProvider() {
             // Python рисует всё
             val scene = python(c).getModule("design")
                 .callAttr("render", raw, now, offset, wDp, hDp, density.toDouble())
-            val meta = JSONObject(scene["meta"].toString())
-            val bitmaps: List<Bitmap> = scene["png"]!!.asList().map {
+            val meta = JSONObject(scene.callAttr("__getitem__", "meta").toString())
+            val bitmaps: List<Bitmap> = scene.callAttr("__getitem__", "png")!!.asList().map {
                 val b = it.toJava(ByteArray::class.java)
                 BitmapFactory.decodeByteArray(b, 0, b.size)
             }
