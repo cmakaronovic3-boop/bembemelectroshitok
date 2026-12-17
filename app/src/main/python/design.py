@@ -86,15 +86,6 @@ def _situation(seg, ms):
     return s
 
 
-def _loop(seq):
-    """Короткий цикл, дающий ту же анимацию: ViewFlipper сам повторяет кадры по кругу."""
-    n = len(seq)
-    for p in range(1, n):
-        if n % p == 0 and seq == seq[:p] * (n // p):
-            return seq[:p]
-    return seq
-
-
 def render(raw, now_ms, offset_ms, w_dp, h_dp, density):
     """raw: сохранённое расписание (JSON или None); now_ms: Unix-время в мс;
     offset_ms: смещение часового пояса; w_dp/h_dp: размер виджета; density: плотность экрана.
@@ -163,9 +154,6 @@ def render(raw, now_ms, offset_ms, w_dp, h_dp, density):
     images["w_clock_img"] = png.add(dots.digits("%02d:%02d:" % (hh, mi), pk, True))
     frames["w_ck_s1"] = [dig(str((ss0 + i) % 60 // 10), pk, True) for i in range(FRAMES)]
     frames["w_ck_s2"] = [dig(str((ss0 + i) % 60 % 10), pk, False) for i in range(FRAMES)]
-
-    # меньше кадров: лаунчеру легче собирать виджет
-    frames = {k: _loop(v) for k, v in frames.items()}
 
     next_ms = max(min(s["until"], 60000 - ms % 60000), 1000) + 150
     meta = dict(images=images, frames=frames, show=show, hide=hide, next_ms=int(next_ms))
