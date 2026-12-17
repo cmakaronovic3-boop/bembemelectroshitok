@@ -1,0 +1,100 @@
+package com.school.helper
+
+import android.annotation.SuppressLint
+import android.app.Activity
+import android.content.Context
+import android.content.Intent
+import android.net.Uri
+import android.os.Bundle
+import android.webkit.JavascriptInterface
+import android.webkit.ValueCallback
+import android.webkit.WebChromeClient
+import android.webkit.WebResourceRequest
+import android.webkit.WebResourceResponse
+import android.webkit.WebView
+import android.webkit.WebViewClient
+import androidx.webkit.WebViewAssetLoader
+
+class Bridge(private val ctx: Context) {
+    @JavascriptInterface
+    fun save(json: String) {
+        ctx.getSharedPreferences("sched", Context.MODE_PRIVATE).edit().putString("json", json).apply()
+        ScheduleWidget.updateAll(ctx)
+    }
+}
+
+class MainActivity : Activity() {
+    private lateinit var web: WebView
+    private var chooser: ValueCallback<Array<Uri>>? = null
+
+    private val pushJs = """
+        (function(){
+          window.__shpPush = function(){
+            try {
+              var L = window.__shpLS || localStorage, w = L.getItem('shp.week');
+              var v = w ? JSON.stringify({week: JSON.parse(w)}) : L.getItem('schoolScheduleApp.v1');
+              if (v && v !== window.__shpLast) { window.__shpLast = v; AndroidBridge.save(v); }
+            } catch (e) {}
+          };
+          if (!window.__shpTimer) window.__shpTimer = setInterval(window.__shpPush, 2000);
+          window.__shpPush();
+        })();
+    """.trimIndent()
+
+    @SuppressLint("SetJavaScriptEnabled")
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        val loader = WebViewAssetLoader.Builder()
+            .addPathHandler("/assets/", WebViewAssetLoader.AssetsPathHandler(this))
+            .build()
+        web = WebView(this)
+        setContentView(web)
+        web.setBackgroundColor(0xFF050505.toInt())
+        web.settings.javaScriptEnabled = true
+        web.settings.domStorageEnabled = true
+        web.settings.mediaPlaybackRequiresUserGesture = false
+        web.settings.allowFileAccess = false
+        web.addJavascriptInterface(Bridge(applicationContext), "AndroidBridge")
+        web.webViewClient = object : WebViewClient() {
+            override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse? =
+                loader.shouldInterceptRequest(request.url)
+
+            override fun onPageFinished(view: WebView, url: String?) {
+                view.evaluateJavascript(pushJs, null)
+            }
+        }
+        web.webChromeClient = object : WebChromeClient() {
+            override fun onShowFileChooser(
+                view: WebView,
+                callback: ValueCallback<Array<Uri>>,
+                params: FileChooserParams
+            ): Boolean {
+                chooser?.onReceiveValue(null)
+                chooser = callback
+                return try {
+                    startActivityForResult(params.createIntent(), 1)
+                    true
+                } catch (e: Exception) {
+                    chooser = null
+                    false
+                }
+            }
+        }
+        web.loadUrl("https://appassets.androidplatform.net/assets/index.html")
+    }
+
+    @Deprecated("Deprecated in Java")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        if (requestCode == 1) {
+            chooser?.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(resultCode, data))
+            chooser = null
+        } else {
+            super.onActivityResult(requestCode, resultCode, data)
+        }
+    }
+
+    override fun onPause() {
+        super.onPause()
+        web.evaluateJavascript("window.__shpPush && window.__shpPush();", null)
+    }
+}

@@ -1,0 +1,198 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Виджет в стиле «Дневника»: всё нарисовано точками.
+  Текст и цифры приходят готовыми картинками из точек (лаунчер MIUI не применяет шрифты).
+  Секунды: ViewFlipper листает 60 готовых кадров раз в секунду.
+-->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/w_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/widget_bg"
+    android:paddingBottom="16dp"
+    android:paddingLeft="20dp"
+    android:paddingRight="20dp"
+    android:paddingTop="16dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical">
+
+        <!-- подпись и «пилюля» -->
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content">
+
+            <ImageView
+                android:id="@+id/w_label"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="start|center_vertical" />
+
+            <ImageView
+                android:id="@+id/w_pill"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="end|center_vertical"
+                android:background="@drawable/widget_pill"
+                android:visibility="gone" />
+        </FrameLayout>
+
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1" />
+
+        <!-- отсчёт до звонка (слева) и часы (справа), оба тикают -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:baselineAligned="false"
+            android:gravity="bottom"
+            android:orientation="horizontal">
+
+            <LinearLayout
+                android:id="@+id/w_cd_box"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal">
+
+                <ViewFlipper
+                    android:id="@+id/w_cd_m1"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:autoStart="true"
+                    android:flipInterval="1000" />
+
+                <ViewFlipper
+                    android:id="@+id/w_cd_m2"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:autoStart="true"
+                    android:flipInterval="1000" />
+
+                <ImageView
+                    android:id="@+id/w_cd_colon"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content" />
+
+                <ViewFlipper
+                    android:id="@+id/w_cd_s1"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:autoStart="true"
+                    android:flipInterval="1000" />
+
+                <ViewFlipper
+                    android:id="@+id/w_cd_s2"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:autoStart="true"
+                    android:flipInterval="1000" />
+            </LinearLayout>
+
+            <FrameLayout
+                android:layout_width="0dp"
+                android:layout_height="1dp"
+                android:layout_weight="1" />
+
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal">
+
+                <ImageView
+                    android:id="@+id/w_clock_img"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content" />
+
+                <ViewFlipper
+                    android:id="@+id/w_ck_s1"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:autoStart="true"
+                    android:flipInterval="1000" />
+
+                <ViewFlipper
+                    android:id="@+id/w_ck_s2"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:autoStart="true"
+                    android:flipInterval="1000" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1" />
+
+        <ImageView
+            android:id="@+id/w_name"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content" />
+
+        <ImageView
+            android:id="@+id/w_meta"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content" />
+
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1" />
+
+        <ImageView
+            android:id="@+id/w_prog"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content" />
+
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="6dp" />
+
+        <!-- было / дальше -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:baselineAligned="false"
+            android:orientation="horizontal">
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <ImageView
+                    android:id="@+id/w_prev_h"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content" />
+
+                <ImageView
+                    android:id="@+id/w_prev_b"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:gravity="end"
+                android:orientation="vertical">
+
+                <ImageView
+                    android:id="@+id/w_next_h"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content" />
+
+                <ImageView
+                    android:id="@+id/w_next_b"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content" />
+            </LinearLayout>
+        </LinearLayout>
+    </LinearLayout>
+</FrameLayout>

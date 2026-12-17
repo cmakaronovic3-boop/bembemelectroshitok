@@ -1,0 +1,4 @@
+<resources>
+    <string name="app_name">Школьный помощник</string>
+    <string name="widget_desc">Всё точками: отсчёт до звонка и часы в реальном времени, урок, прогресс, что было и что дальше</string>
+</resources>
