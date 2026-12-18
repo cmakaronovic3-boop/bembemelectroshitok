@@ -80,12 +80,20 @@ class Bridge(private val ctx: Context) {
     }
 
     @JavascriptInterface
-    fun base11Open(): Boolean = try {
-        val it = ctx.packageManager.getLaunchIntentForPackage(b11Pkg) ?: return false
-        it.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-        ctx.startActivity(it)
-        true
-    } catch (e: Throwable) { false }
+    fun base11Open(): Boolean {
+        return try {
+            val launch = ctx.packageManager.getLaunchIntentForPackage(b11Pkg)
+            if (launch == null) {
+                false
+            } else {
+                launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                ctx.startActivity(launch)
+                true
+            }
+        } catch (e: Throwable) {
+            false
+        }
+    }
 
     @JavascriptInterface
     fun base11Install(): String = try {
