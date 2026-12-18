@@ -86,6 +86,7 @@ class MainActivity : Activity() {
         web = WebView(this)
         setContentView(web)
         web.setBackgroundColor(0xFF050505.toInt())
+        window.attributes = window.attributes.apply { preferredRefreshRate = 60f }
         web.settings.javaScriptEnabled = true
         web.settings.domStorageEnabled = true
         web.settings.mediaPlaybackRequiresUserGesture = false
