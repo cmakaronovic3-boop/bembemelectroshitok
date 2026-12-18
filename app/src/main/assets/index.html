@@ -475,12 +475,26 @@ h1,h2,h3,.subject,.remain,.name,b,strong{color:#f5f5f5}small,.date,.info,.time,.
 input,textarea,select{background:#090a0d!important;color:#fff!important;border-color:#494949!important}
 .progress{background:#303136!important}.bar{background:linear-gradient(90deg,#9b792d,#f0d47a)!important}
 ${DOTCSS}</style>`;
-for (const [id, pageHtml] of Object.entries(pages)) {
-  const themed = pageHtml.replace('<head>', '<head>' + (window.__shpInject || '')).replace('</head>', innerBlackTheme + '</head>');
+const frLoaded = {};
+function loadFrame(id) {
+  if (frLoaded[id] || !pages[id]) return;
+  frLoaded[id] = 1;
+  const themed = pages[id].replace('<head>', '<head>' + (window.__shpInject || '')).replace('</head>', innerBlackTheme + '</head>');
   document.getElementById(id).srcdoc = themed;
 }
+window.__loadFrame = loadFrame;
+/* Разделы грузятся по очереди и после заставки, чтобы вход не лагал. */
+const frT0 = Date.now();
+setTimeout(function kick() {
+  const it = document.getElementById('fxIntro');
+  if (it && !it.classList.contains('fxi-out') && Date.now() - frT0 < 5500) { setTimeout(kick, 120); return; }
+  loadFrame('schedule');
+  setTimeout(() => loadFrame('homework'), 900);
+  setTimeout(() => loadFrame('diary'), 4000);
+}, 350);
 document.querySelectorAll('.tab').forEach(button => button.addEventListener('click', () => {
  const id = button.dataset.view;
+  window.__loadFrame && window.__loadFrame(id);
  const alreadyActive = button.classList.contains('active');
  document.querySelectorAll('.tab').forEach(x => x.classList.toggle('active', x === button));
  document.querySelectorAll('.views iframe').forEach(x => x.classList.toggle('active', x.id === id));
@@ -721,7 +735,7 @@ document.addEventListener('visibilitychange',()=>document.hidden?stop():start())
 let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{resize();applyFrost()},120)},{passive:true});
 
 /* ---------- заставки ---------- */
-function icanvas(c,draw){const x=c.cv.getContext('2d');let W=innerWidth,H=innerHeight;const r=Math.min(devicePixelRatio||1,2);c.cv.width=W*r;c.cv.height=H*r;x.setTransform(r,0,0,r,0,0);
+function icanvas(c,draw){const x=c.cv.getContext('2d');let W=innerWidth,H=innerHeight;const r=Math.min(devicePixelRatio||1,1.25);c.cv.width=W*r;c.cv.height=H*r;x.setTransform(r,0,0,r,0,0);
  const st=performance.now();let lt=st,id;const loop=n=>{const d=Math.min(n-lt,40)/16;lt=n;x.clearRect(0,0,W,H);try{draw(x,W,H,(n-st)/c.dur,d)}catch(e){console.error(e)}id=requestAnimationFrame(loop)};id=requestAnimationFrame(loop);c.stops.push(()=>cancelAnimationFrame(id))}
 const at=(c,frac,fn)=>{const id=setTimeout(fn,c.dur*frac);c.stops.push(()=>clearTimeout(id))};
 const TT=(c,cls='fxi-in',st='',sub=true,subDl=.35)=>`<div class="fxi-title ${cls}" style="${st}">${c.T}</div>`+(sub&&c.Sub?`<div class="fxi-sub fxi-up" style="--dl:${c.dur*subDl/1000}s">${c.Sub}</div>`:'');
