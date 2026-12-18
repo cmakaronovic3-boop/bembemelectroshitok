@@ -83,20 +83,17 @@ input:focus{outline:none;border-color:var(--acc)}
 
 <section id="cfg">
   <div class="card">
-    <h2>Composio</h2>
-    <label>API key <span id="keyState" style="color:var(--ok)"></span></label>
+    <h2>GitHub</h2>
+    <label>Токен доступа <span id="keyState" style="color:var(--ok)"></span></label>
     <input id="cKey" type="password" placeholder="оставь пустым, чтобы не менять" autocomplete="off">
-    <label>ID подключённого аккаунта GitHub (необязательно)</label>
-    <input id="cAcc" placeholder="ca_..." autocomplete="off">
-    <label>user_id (необязательно)</label>
-    <input id="cUser" autocomplete="off">
+    <p class="note">Как получить: GitHub → Settings → Developer settings → Fine-grained tokens → Generate new token. Репозиторий — только bembemelectroshitok, право Contents: Read and write.</p>
     <h2 style="margin-top:18px">Репозиторий</h2>
     <label>Владелец</label><input id="cOwner" autocomplete="off">
     <label>Репозиторий</label><input id="cRepo" autocomplete="off">
     <label>Ветка</label><input id="cBranch" autocomplete="off">
     <button class="btn" id="saveCfg">Сохранить</button>
     <button class="btn ghost" id="verify">Проверить подключение</button>
-    <p class="note">Ключ хранится только на этом телефоне и в APK не зашит.</p>
+    <p class="note">Токен хранится только на этом телефоне и в APK не зашит.</p>
   </div>
 </section>
 
@@ -126,11 +123,11 @@ input:focus{outline:none;border-color:var(--acc)}
   function loadInfo(){
     var i=JSON.parse(Admin.info());
     me=norm(i.myId);$('myId').textContent=i.myId;
-    $('cAcc').value=i.account;$('cUser').value=i.userId;$('cOwner').value=i.owner;$('cRepo').value=i.repo;$('cBranch').value=i.branch;
-    $('keyState').textContent=i.hasKey?'● сохранён':'';
+    $('cOwner').value=i.owner;$('cRepo').value=i.repo;$('cBranch').value=i.branch;
+    $('keyState').textContent=i.hasToken?'● сохранён':'';
   }
   $('saveCfg').onclick=function(){
-    Admin.saveConfig(JSON.stringify({key:$('cKey').value,account:$('cAcc').value,userId:$('cUser').value,owner:$('cOwner').value,repo:$('cRepo').value,branch:$('cBranch').value}));
+    Admin.saveConfig(JSON.stringify({token:$('cKey').value,owner:$('cOwner').value,repo:$('cRepo').value,branch:$('cBranch').value}));
     $('cKey').value='';loadInfo();toast('Сохранено','good');
   };
   $('verify').onclick=function(){
