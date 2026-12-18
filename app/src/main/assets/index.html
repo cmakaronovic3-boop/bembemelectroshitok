@@ -103,7 +103,7 @@ function drops(d,win){
  if(more){x.textAlign='left';x.fillText('и ещё '+more,4,H-6)}
 }
 function frames(){const out=[];document.querySelectorAll('.views iframe.active').forEach(f=>{try{out.push([f.contentDocument,f.contentWindow])}catch(e){}});return out}
-setInterval(()=>{if(document.hidden)return;frames().forEach(([d,w])=>{if(!d||!d.body)return;try{strip(d);drops(d,w)}catch(e){}})},90);
+setInterval(()=>{if(document.hidden)return;frames().forEach(([d,w])=>{if(!d||!d.body)return;try{strip(d);drops(d,w)}catch(e){}})},60);
 })();
 </script>
 <meta charset="utf-8">
@@ -1328,11 +1328,8 @@ let n=0;const iv=setInterval(()=>{const p=document.querySelector('.fx-panel');
 </script>
 <script id="shp-gov">
 (()=>{'use strict';
- let lvl=0,last=0,acc=0,n=0;const t0=performance.now();
- const CSS='html[data-lite] .shell{animation:none!important}'+
-  'html[data-lite] *,html[data-lite] *::before,html[data-lite] *::after{animation-iteration-count:1!important;text-shadow:none!important;box-shadow:none!important;filter:none!important}'+
-  'html[data-lite="2"] *,html[data-lite="2"] *::before,html[data-lite="2"] *::after{animation-duration:.01s!important;animation-delay:0s!important;box-shadow:none!important;filter:none!important;transition-duration:.1s!important}'+
-  'html[data-lite="2"] #snow{display:none!important}'+'html[data-lite],html[data-lite] *{scroll-behavior:auto!important;will-change:auto!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}';
+ let lvl=2,last=0,acc=0,n=0;const t0=performance.now();
+ const CSS='html[data-lite] .shell{animation:none!important}'+'html[data-lite] *:not(canvas){text-shadow:none!important;box-shadow:none!important;filter:none!important}'+'html[data-lite] .ny-g i,html[data-lite] #nyBg:before,html[data-lite] #nyBg:after,html[data-lite] .fxi-glitch::before,html[data-lite] .fxi-glitch::after,html[data-lite] .fxi-shake,html[data-lite] .fxi-pulse,html[data-lite] #shpMusicBtn.on,html[data-lite].ny h1{animation-iteration-count:1!important;animation-duration:.01s!important;animation-delay:0s!important}'+'html[data-lite] #snow{display:none!important}'+'html[data-lite],html[data-lite] *{scroll-behavior:auto!important;will-change:auto!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}'';
  function put(doc){try{const r=doc.documentElement;lvl?r.setAttribute('data-lite',lvl):r.removeAttribute('data-lite');if(!doc.getElementById('shpLite')){const s=doc.createElement('style');s.id='shpLite';s.textContent=CSS;(doc.head||r).appendChild(s)}}catch(e){}}
  function push(){put(document);document.querySelectorAll('iframe').forEach(f=>{try{put(f.contentDocument)}catch(e){}})}
  function set(l){lvl=l;window.__lite=l;push()}
@@ -1345,7 +1342,7 @@ let n=0;const iv=setInterval(()=>{const p=document.querySelector('.fx-panel');
   }
   requestAnimationFrame(loop)}
  requestAnimationFrame(loop);
- set(0);
+ set(2);
  setInterval(push,700);
 })();
 </script>
