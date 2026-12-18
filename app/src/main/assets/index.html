@@ -1158,7 +1158,7 @@ draw();load();
 (()=>{'use strict';
 const KEY='schoolScheduleApp.v1',pad=n=>String(n).padStart(2,'0'),hm=m=>pad(Math.floor(m/60)%24)+':'+pad(m%60);
 function load(){let d=null;try{d=JSON.parse((window.__shpLS||localStorage).getItem(KEY))}catch(e){}
- try{const w=JSON.parse((window.__shpLS||localStorage).getItem('shp.week'));if(w&&w[new Date().getDay()])d=w[new Date().getDay()]}catch(e){}
+ try{const w=JSON.parse((window.__shpLS||localStorage).getItem('shp.week'));if([0,6].includes(new Date().getDay()))d=null;else if(w&&w[new Date().getDay()])d=w[new Date().getDay()]}catch(e){}
  const st=d&&Number.isInteger(d.startTime)?d.startTime:480;
  const ls=d&&Array.isArray(d.lessons)&&d.lessons.length?d.lessons:[];
  const bs=d&&Array.isArray(d.breaks)?d.breaks:[5,5,10].map(duration=>({name:'Перемена',duration}));
@@ -1252,13 +1252,13 @@ function fx(){
  setInterval(()=>{
   const K='schoolScheduleApp.v1',btn=document.getElementById('editNamesBtn');
   if(btn&&typeof saveSchedule==='function'){
-   const L=localStorage,today=new Date().getDay(),get=()=>JSON.parse(L.getItem('shp.week')||'null'),put=w=>L.setItem('shp.week',JSON.stringify(w));
+   const L=localStorage,today=[0,6].includes(new Date().getDay())?1:new Date().getDay(),get=()=>JSON.parse(L.getItem('shp.week')||'null'),put=w=>L.setItem('shp.week',JSON.stringify(w));
    let w=get();if(!w){saveSchedule();const s=JSON.parse(L.getItem(K));w={};for(let i=0;i<7;i++)w[i]=s;put(w);L.setItem('shp.day',today)}
    const cur=+L.getItem('shp.day'),sync=()=>{const x=get(),v=L.getItem(K);if(v){x[cur]=JSON.parse(v);put(x)}};
    const go=d=>{saveSchedule();sync();L.setItem(K,JSON.stringify(get()[d]));L.setItem('shp.day',d);removeEventListener('pagehide',saveSchedule);window.saveSchedule=()=>{};location.reload()};
    if(!parent.__shpDay){parent.__shpDay=1;if(cur!==today){go(today);return}}
    if(!document.getElementById('fxDays')){const bar=document.createElement('div');bar.id='fxDays';bar.style.cssText='display:flex;gap:4px;margin:0 0 10px';
-    ['Пн','Вт','Ср','Чт','Пт','Сб','Вс'].forEach((n,i)=>{const d=(i+1)%7,b=document.createElement('button');b.textContent=n;b.type='button';b.dataset.d=d;
+    ['Пн','Вт','Ср','Чт','Пт'].forEach((n,i)=>{const d=(i+1)%7,b=document.createElement('button');b.textContent=n;b.type='button';b.dataset.d=d;
      b.style.cssText='flex:1;padding:9px 0;border-radius:12px;font:inherit;border:2px dotted #8888;background:'+(d===cur?'#f0d47a;color:#111':'transparent;color:inherit')+(d===today?';text-decoration:underline':'');
      b.onclick=()=>{if(d!==cur)go(d)};bar.append(b)});document.getElementById('list').before(bar)}
    sync();

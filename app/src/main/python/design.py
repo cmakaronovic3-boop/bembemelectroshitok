@@ -48,7 +48,7 @@ def _next_text(n, when):
     return "ДАЛЬШЕ", "это последний урок"
 
 
-def _situation(seg, ms, tomorrow):
+def _situation(seg, ms, tomorrow, when="завтра"):
     """Что сейчас происходит и какие подписи показать."""
     s = dict(label="", pill="", name="", meta="", rem=-1, prog=0.0, until=30 * 60000)
     ci = next((i for i, x in enumerate(seg) if x.a * 60000 <= ms < x.b * 60000), -1)
@@ -86,7 +86,7 @@ def _situation(seg, ms, tomorrow):
             if first:
                 s["label"] = "СЕГОДНЯ УРОКОВ НЕТ"
                 s["name"] = "Уроков нет!"
-                s["next"] = _next_text(first, "завтра в " + week.hm(first.a))
+                s["next"] = _next_text(first, when + " в " + week.hm(first.a))
             else:
                 s["label"] = "РАСПИСАНИЕ ПУСТО"
                 s["name"] = "Добавь уроки"
@@ -98,7 +98,7 @@ def _situation(seg, ms, tomorrow):
             s["label"] = "УРОКИ ЗАКОНЧИЛИСЬ"
             s["name"] = "Уроки закончились!"
             s["prev"] = _prev_text(last, False)
-            s["next"] = _next_text(first, "завтра в " + week.hm(first.a)) if first else ("ДАЛЬШЕ", "завтра уроков нет")
+            s["next"] = _next_text(first, when + " в " + week.hm(first.a)) if first else ("ДАЛЬШЕ", when + " уроков нет")
     return s
 
 
@@ -111,8 +111,11 @@ def render(raw, now_ms, offset_ms, w_dp, h_dp, density, bg_path="", fx_json=""):
     show/hide (списки view), next_ms (через сколько мс обновить виджет)."""
     now_ms = int(now_ms)
     dow, ms = week.local_parts(now_ms, int(offset_ms))
-    seg = week.segments(week.day_schedule(raw, dow))
-    s = _situation(seg, ms, week.segments(week.day_schedule(raw, (dow + 1) % 7)))
+    # суббота и воскресенье пропускаем: «завтра» после пятницы — это понедельник
+    seg = week.segments(week.day_schedule(raw, dow)) if week.is_school(dow) else []
+    nd, gap = week.next_school_day(dow)
+    when = "завтра" if gap == 1 else week.DAYS[nd]
+    s = _situation(seg, ms, week.segments(week.day_schedule(raw, nd)), when)
 
     d = float(density)
     inner = float(w_dp) - 40.0

@@ -8,6 +8,23 @@ DEFAULT_LESSONS = []  # по умолчанию расписание пусто�
 DEFAULT_BREAKS = []
 
 
+DAYS = ["вс", "пн", "вт", "ср", "чт", "пт", "сб"]  # как в JS: 0 = воскресенье
+
+
+def is_school(dow):
+    """Суббота и воскресенье не учебные."""
+    return dow not in (0, 6)
+
+
+def next_school_day(dow):
+    """(день недели, через сколько дней) ближайшего учебного дня после dow."""
+    for k in range(1, 8):
+        nd = (dow + k) % 7
+        if is_school(nd):
+            return nd, k
+    return (dow + 1) % 7, 1
+
+
 def hm(m):
     return "%d:%02d" % (m // 60 % 24, m % 60)
 
