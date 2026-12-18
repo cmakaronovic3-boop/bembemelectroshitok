@@ -119,6 +119,14 @@ class Bridge(private val ctx: Context) {
     } catch (e: Throwable) { "error" }
 }
 
+/** Мост для длинного нажатия на значок «Ш»: пользователю открывает карточку с ID, админу — панель. */
+class IdBridge(private val act: Activity) {
+    @JavascriptInterface
+    fun open() {
+        act.runOnUiThread { Flavor.onLogo(act) }
+    }
+}
+
 class MainActivity : Activity() {
     private lateinit var web: WebView
     private var chooser: ValueCallback<Array<Uri>>? = null
@@ -137,6 +145,21 @@ class MainActivity : Activity() {
         })();
     """.trimIndent()
 
+    /** Длинное нажатие (0,7 с) на значок «Ш» в шапке. */
+    private val logoJs = """
+        (function(){
+          if (window.__idHook) return;
+          var el = document.querySelector('.logo');
+          if (!el) return;
+          window.__idHook = 1;
+          var t = null;
+          function start(){ clearTimeout(t); t = setTimeout(function(){ IdBridge.open(); }, 700); }
+          function stop(){ clearTimeout(t); }
+          el.addEventListener('touchstart', start, {passive: true});
+          ['touchend','touchmove','touchcancel'].forEach(function(n){ el.addEventListener(n, stop, {passive: true}); });
+        })();
+    """.trimIndent()
+
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -152,12 +175,14 @@ class MainActivity : Activity() {
         web.settings.mediaPlaybackRequiresUserGesture = false
         web.settings.allowFileAccess = false
         web.addJavascriptInterface(Bridge(applicationContext), "AndroidBridge")
+        web.addJavascriptInterface(IdBridge(this), "IdBridge")
         web.webViewClient = object : WebViewClient() {
             override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse? =
                 loader.shouldInterceptRequest(request.url)
 
             override fun onPageFinished(view: WebView, url: String?) {
                 view.evaluateJavascript(pushJs, null)
+                view.evaluateJavascript(logoJs, null)
             }
         }
         web.webChromeClient = object : WebChromeClient() {
@@ -178,6 +203,7 @@ class MainActivity : Activity() {
             }
         }
         web.loadUrl("https://appassets.androidplatform.net/assets/index.html")
+        Flavor.attach(this, web)
     }
 
     @Deprecated("Deprecated in Java")
@@ -188,6 +214,11 @@ class MainActivity : Activity() {
         } else {
             super.onActivityResult(requestCode, resultCode, data)
         }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        Flavor.onResume(this)
     }
 
     override fun onPause() {

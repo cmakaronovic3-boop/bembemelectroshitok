@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Админ-панель</title>
+<style>
+:root{--bg:#050505;--card:#0f0f12;--line:#26262c;--fg:#eceaf2;--dim:#8d8b99;--acc:#8aa4ff;--bad:#ff6270;--ok:#4ade80}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.4 system-ui,-apple-system,sans-serif}
+body{min-height:100vh;padding:14px 14px 40px;background-image:radial-gradient(#1c1c22 1px,transparent 1px);background-size:14px 14px}
+header{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+header h1{font-size:18px;margin:0;flex:1}
+.back{background:none;border:1px solid var(--line);color:var(--fg);border-radius:10px;padding:8px 12px;font-size:14px}
+.me{font-size:12px;color:var(--dim);margin:0 0 12px}
+.me b{color:var(--acc);letter-spacing:.5px}
+nav{display:flex;gap:6px;margin-bottom:14px}
+nav button{flex:1;padding:10px 6px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--dim);font-size:14px}
+nav button.on{color:var(--fg);border-color:var(--acc)}
+section{display:none}section.on{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+.card h2{font-size:14px;margin:0 0 10px;color:var(--dim);font-weight:600;text-transform:uppercase;letter-spacing:.6px}
+label{display:block;font-size:12px;color:var(--dim);margin:10px 0 4px}
+input{width:100%;padding:11px 12px;border-radius:10px;border:1px solid var(--line);background:#0a0a0c;color:var(--fg);font-size:15px}
+input:focus{outline:none;border-color:var(--acc)}
+.btn{display:inline-block;margin-top:12px;padding:11px 16px;border-radius:10px;border:0;background:var(--acc);color:#05060a;font-weight:600;font-size:15px}
+.btn.bad{background:var(--bad);color:#190509}
+.btn.ghost{background:none;border:1px solid var(--line);color:var(--fg)}
+.btn:disabled{opacity:.5}
+.row{display:flex;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.row:first-of-type{border-top:0}
+.row .t{flex:1;min-width:0}
+.row .t b{display:block;overflow:hidden;text-overflow:ellipsis}
+.row .t span{display:block;font-size:12px;color:var(--dim);overflow:hidden;text-overflow:ellipsis}
+.row button{padding:8px 11px;font-size:13px}
+.empty{color:var(--dim);font-size:14px;padding:6px 0}
+.note{font-size:12px;color:var(--dim);margin-top:10px}
+.big{font-size:34px;font-weight:700;color:var(--acc)}
+#toast{position:fixed;left:14px;right:14px;bottom:18px;padding:12px 14px;border-radius:12px;background:#1b1b22;border:1px solid var(--line);display:none;z-index:9}
+#toast.bad{border-color:var(--bad)}#toast.good{border-color:var(--ok)}
+#modal{position:fixed;inset:0;background:rgba(0,0,0,.7);display:none;align-items:center;justify-content:center;padding:24px;z-index:10}
+#modal .box{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;max-width:420px;width:100%}
+#modal p{margin:0 0 6px}
+</style>
+</head>
+<body>
+<header><h1>🛡 Админ-панель</h1><button class="back" id="close">Закрыть</button></header>
+<p class="me">Твой ID: <b id="myId">—</b></p>
+<nav>
+  <button data-t="bans" class="on">Баны</button>
+  <button data-t="stats">Статистика</button>
+  <button data-t="cfg">Настройки</button>
+</nav>
+
+<section id="bans" class="on">
+  <div class="card">
+    <h2>Заблокировать</h2>
+    <label>ID устройства (10 символов, из карточки пользователя)</label>
+    <input id="bId" placeholder="A1B2C-3D4E5" autocapitalize="characters" autocomplete="off">
+    <label>Ник (для себя)</label>
+    <input id="bNick" placeholder="необязательно" maxlength="24">
+    <label>Причина (увидит пользователь)</label>
+    <input id="bReason" placeholder="необязательно" maxlength="80">
+    <button class="btn bad" id="banBtn">Забанить</button>
+    <p class="note">Бан вступает в силу, когда у пользователя открывается приложение с интернетом (GitHub кэширует файл до ~5 минут).</p>
+  </div>
+  <div class="card">
+    <h2>Список банов <span id="banCount"></span></h2>
+    <div id="banList"><div class="empty">Загрузка…</div></div>
+    <button class="btn ghost" id="reload">Обновить</button>
+  </div>
+</section>
+
+<section id="stats">
+  <div class="card">
+    <h2>Скачивания APK (Releases)</h2>
+    <div class="big" id="total">—</div>
+    <div id="relList"></div>
+    <button class="btn ghost" id="loadStats">Загрузить</button>
+    <p class="note">Приложение не отправляет данные о пользователях, поэтому список «кто пользуется» недоступен — только число скачиваний. ID пользователь называет сам (долгое нажатие на значок «Ш»).</p>
+  </div>
+</section>
+
+<section id="cfg">
+  <div class="card">
+    <h2>Composio</h2>
+    <label>API key <span id="keyState" style="color:var(--ok)"></span></label>
+    <input id="cKey" type="password" placeholder="оставь пустым, чтобы не менять" autocomplete="off">
+    <label>ID подключённого аккаунта GitHub (необязательно)</label>
+    <input id="cAcc" placeholder="ca_..." autocomplete="off">
+    <label>user_id (необязательно)</label>
+    <input id="cUser" autocomplete="off">
+    <h2 style="margin-top:18px">Репозиторий</h2>
+    <label>Владелец</label><input id="cOwner" autocomplete="off">
+    <label>Репозиторий</label><input id="cRepo" autocomplete="off">
+    <label>Ветка</label><input id="cBranch" autocomplete="off">
+    <button class="btn" id="saveCfg">Сохранить</button>
+    <button class="btn ghost" id="verify">Проверить подключение</button>
+    <p class="note">Ключ хранится только на этом телефоне и в APK не зашит.</p>
+  </div>
+</section>
+
+<div id="toast"></div>
+<div id="modal"><div class="box"><p id="mText"></p><div style="display:flex;gap:10px;margin-top:12px"><button class="btn bad" id="mYes" style="margin:0">Да</button><button class="btn ghost" id="mNo" style="margin:0">Отмена</button></div></div></div>
+
+<script>
+(function(){
+  var $=function(id){return document.getElementById(id)};
+  var pending={},seq=0,me='';
+  window.__adminCb=function(id,txt){var p=pending[id];if(!p)return;delete pending[id];var r;try{r=JSON.parse(txt)}catch(e){r={ok:false,error:'Некорректный ответ'}}p(r)};
+  function call(op,payload){return new Promise(function(res){var id='r'+(++seq);pending[id]=res;try{Admin.call(id,op,JSON.stringify(payload||{}))}catch(e){res({ok:false,error:String(e)})}})}
+  var tt;function toast(msg,kind){var t=$('toast');t.textContent=msg;t.className=kind||'';t.style.display='block';clearTimeout(tt);tt=setTimeout(function(){t.style.display='none'},3500)}
+  function confirmBox(text){return new Promise(function(res){$('mText').textContent=text;$('modal').style.display='flex';function done(v){$('modal').style.display='none';$('mYes').onclick=$('mNo').onclick=null;res(v)}$('mYes').onclick=function(){done(true)};$('mNo').onclick=function(){done(false)}})}
+  function norm(s){return String(s||'').toUpperCase().replace(/[^0-9A-Z]/g,'')}
+  function pretty(s){return s.length===10?s.slice(0,5)+'-'+s.slice(5):s}
+
+  // вкладки
+  var tabs=document.querySelectorAll('nav button');
+  Array.prototype.forEach.call(tabs,function(b){b.onclick=function(){
+    Array.prototype.forEach.call(tabs,function(x){x.classList.toggle('on',x===b)});
+    ['bans','stats','cfg'].forEach(function(n){$(n).classList.toggle('on',n===b.dataset.t)});
+  }});
+  $('close').onclick=function(){Admin.close()};
+
+  // настройки
+  function loadInfo(){
+    var i=JSON.parse(Admin.info());
+    me=norm(i.myId);$('myId').textContent=i.myId;
+    $('cAcc').value=i.account;$('cUser').value=i.userId;$('cOwner').value=i.owner;$('cRepo').value=i.repo;$('cBranch').value=i.branch;
+    $('keyState').textContent=i.hasKey?'● сохранён':'';
+  }
+  $('saveCfg').onclick=function(){
+    Admin.saveConfig(JSON.stringify({key:$('cKey').value,account:$('cAcc').value,userId:$('cUser').value,owner:$('cOwner').value,repo:$('cRepo').value,branch:$('cBranch').value}));
+    $('cKey').value='';loadInfo();toast('Сохранено','good');
+  };
+  $('verify').onclick=function(){
+    $('verify').disabled=true;
+    call('verify').then(function(r){$('verify').disabled=false;toast(r.ok?r.msg:r.error,r.ok?'good':'bad')});
+  };
+
+  // баны
+  var bans=[];
+  function renderBans(){
+    var box=$('banList');box.textContent='';
+    $('banCount').textContent=bans.length?'('+bans.length+')':'';
+    if(!bans.length){var e=document.createElement('div');e.className='empty';e.textContent='Банов нет';box.appendChild(e);return}
+    bans.forEach(function(b){
+      var row=document.createElement('div');row.className='row';
+      var t=document.createElement('div');t.className='t';
+      var n=document.createElement('b');n.textContent=(b.nick||'без ника')+' · '+pretty(norm(b.id));
+      var s=document.createElement('span');s.textContent=(b.reason||'без причины')+(b.at?' · '+b.at:'');
+      t.appendChild(n);t.appendChild(s);
+      var u=document.createElement('button');u.className='btn ghost';u.style.margin='0';u.textContent='Снять';
+      u.onclick=function(){unban(norm(b.id))};
+      row.appendChild(t);row.appendChild(u);box.appendChild(row);
+    });
+  }
+  function loadBans(){
+    $('banList').innerHTML='<div class="empty">Загрузка…</div>';
+    return call('loadBans').then(function(r){
+      if(!r.ok){$('banList').textContent='';var e=document.createElement('div');e.className='empty';e.textContent=r.error;$('banList').appendChild(e);toast(r.error,'bad');return}
+      bans=r.bans||[];renderBans();
+    });
+  }
+  function mutate(fn,msg){
+    return call('loadBans').then(function(r){
+      if(!r.ok){toast(r.error,'bad');return false}
+      var list=fn(r.bans||[]);
+      return call('saveBans',{bans:list,message:msg}).then(function(s){
+        if(!s.ok){toast(s.error,'bad');return false}
+        bans=list;renderBans();return true;
+      });
+    });
+  }
+  $('banBtn').onclick=function(){
+    var id=norm($('bId').value);
+    if(id.length!==10){toast('ID должен содержать 10 символов','bad');return}
+    if(id===me){toast('Нельзя забанить самого себя','bad');return}
+    var nick=$('bNick').value.trim(),reason=$('bReason').value.trim();
+    confirmBox('Забанить '+(nick||pretty(id))+'?').then(function(ok){
+      if(!ok)return;
+      $('banBtn').disabled=true;
+      mutate(function(list){
+        list=list.filter(function(b){return norm(b.id)!==id});
+        list.push({id:id,nick:nick,reason:reason,at:new Date().toISOString().slice(0,10)});
+        return list;
+      },'Бан '+id).then(function(done){
+        $('banBtn').disabled=false;
+        if(done){$('bId').value='';$('bNick').value='';$('bReason').value='';toast('Забанен','good')}
+      });
+    });
+  };
+  function unban(id){
+    confirmBox('Снять бан с '+pretty(id)+'?').then(function(ok){
+      if(!ok)return;
+      mutate(function(list){return list.filter(function(b){return norm(b.id)!==id})},'Разбан '+id).then(function(done){if(done)toast('Бан снят','good')});
+    });
+  }
+  $('reload').onclick=loadBans;
+
+  // статистика
+  $('loadStats').onclick=function(){
+    $('loadStats').disabled=true;
+    call('stats').then(function(r){
+      $('loadStats').disabled=false;
+      if(!r.ok){toast(r.error,'bad');return}
+      $('total').textContent=r.total;
+      var box=$('relList');box.textContent='';
+      (r.releases||[]).forEach(function(x){
+        var row=document.createElement('div');row.className='row';
+        var t=document.createElement('div');t.className='t';
+        var n=document.createElement('b');n.textContent=x.name||x.tag;
+        var s=document.createElement('span');s.textContent=(x.date||'').slice(0,10);
+        t.appendChild(n);t.appendChild(s);
+        var c=document.createElement('div');c.textContent=x.downloads;
+        row.appendChild(t);row.appendChild(c);box.appendChild(row);
+      });
+    });
+  };
+
+  loadInfo();loadBans();
+})();
+</script>
+</body>
+</html>

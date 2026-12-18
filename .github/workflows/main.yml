@@ -1,6 +1,8 @@
 name: Build APK
 on:
   push:
+    paths-ignore:
+      - 'bans.json'
   workflow_dispatch:
 permissions:
   contents: write
@@ -36,14 +38,19 @@ jobs:
           echo "KEYSTORE_FILE=$RUNNER_TEMP/school.p12" >> "$GITHUB_ENV"
           echo "KEYSTORE_PASSWORD=$PW" >> "$GITHUB_ENV"
       - name: Собрать APK
-        run: cd "$PROJ" && gradle assembleDebug --no-daemon --stacktrace
+        run: cd "$PROJ" && gradle assembleUserDebug assembleAdminDebug --no-daemon --stacktrace
       - uses: actions/upload-artifact@v4
         with:
           name: school-helper-apk
-          path: ${{ env.PROJ }}/app/build/outputs/apk/debug/app-debug.apk
+          path: ${{ env.PROJ }}/app/build/outputs/apk/user/debug/app-user-debug.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: school-helper-admin-apk
+          path: ${{ env.PROJ }}/app/build/outputs/apk/admin/debug/app-admin-debug.apk
       - name: Выложить APK в Releases
+        if: github.ref == 'refs/heads/main'
         uses: softprops/action-gh-release@v2
         with:
           tag_name: build-${{ github.run_number }}
           name: Школьный помощник (сборка ${{ github.run_number }})
-          files: ${{ env.PROJ }}/app/build/outputs/apk/debug/app-debug.apk
+          files: ${{ env.PROJ }}/app/build/outputs/apk/user/debug/app-user-debug.apk
