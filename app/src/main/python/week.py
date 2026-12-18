@@ -4,8 +4,8 @@ from collections import namedtuple
 
 Seg = namedtuple("Seg", "lesson name room a b num")  # a, b: минуты от полуночи
 
-DEFAULT_LESSONS = [("Английский язык", "", 40), ("Труд", "", 40), ("Труд", "", 40), ("Математика", "", 40)]
-DEFAULT_BREAKS = [("Перемена", 5), ("Перемена", 5), ("Перемена", 10)]
+DEFAULT_LESSONS = []  # по умолчанию расписание пустое
+DEFAULT_BREAKS = []
 
 
 def hm(m):

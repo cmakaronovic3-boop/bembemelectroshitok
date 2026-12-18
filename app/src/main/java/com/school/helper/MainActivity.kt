@@ -5,6 +5,7 @@ import android.app.Activity
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import android.util.Base64
 import android.os.Bundle
 import android.webkit.JavascriptInterface
 import android.webkit.ValueCallback
@@ -14,12 +15,47 @@ import android.webkit.WebResourceResponse
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.webkit.WebViewAssetLoader
+import org.json.JSONObject
+import java.io.File
 
 class Bridge(private val ctx: Context) {
     @JavascriptInterface
     fun save(json: String) {
         ctx.getSharedPreferences("sched", Context.MODE_PRIVATE).edit().putString("json", json).apply()
         ScheduleWidget.updateAll(ctx)
+    }
+
+    private fun prefs() = ctx.getSharedPreferences("sched", Context.MODE_PRIVATE)
+    private fun bgFile() = File(ctx.filesDir, "widget_bg.jpg")
+
+    /** Свой фон виджета: картинка приходит из панели настроек в base64 (JPEG). */
+    @JavascriptInterface
+    fun setWidgetBg(b64: String): Boolean = try {
+        bgFile().writeBytes(Base64.decode(b64, Base64.DEFAULT))
+        ScheduleWidget.updateAll(ctx)
+        true
+    } catch (e: Throwable) {
+        false
+    }
+
+    @JavascriptInterface
+    fun clearWidgetBg() {
+        bgFile().delete()
+        ScheduleWidget.updateAll(ctx)
+    }
+
+    /** Эффекты фона виджета: {"dim":0-90,"blur":0-20,"mono":true/false}. */
+    @JavascriptInterface
+    fun setWidgetFx(json: String) {
+        prefs().edit().putString("wfx", json).apply()
+        ScheduleWidget.updateAll(ctx)
+    }
+
+    @JavascriptInterface
+    fun getWidgetFx(): String = try {
+        JSONObject(prefs().getString("wfx", null) ?: "{}").put("hasBg", bgFile().exists()).toString()
+    } catch (e: Throwable) {
+        "{}"
     }
 }
 

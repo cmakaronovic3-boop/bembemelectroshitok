@@ -59,7 +59,8 @@ class ScheduleWidget : AppWidgetProvider() {
             "w_cd_box" to R.id.w_cd_box, "w_cd_colon" to R.id.w_cd_colon,
             "w_cd_m1" to R.id.w_cd_m1, "w_cd_m2" to R.id.w_cd_m2,
             "w_cd_s1" to R.id.w_cd_s1, "w_cd_s2" to R.id.w_cd_s2,
-            "w_ck_s1" to R.id.w_ck_s1, "w_ck_s2" to R.id.w_ck_s2
+            "w_ck_s1" to R.id.w_ck_s1, "w_ck_s2" to R.id.w_ck_s2,
+            "w_bg" to R.id.w_bg, "w_border" to R.id.w_border
         )
 
         private fun python(c: Context): Python {
@@ -111,13 +112,17 @@ class ScheduleWidget : AppWidgetProvider() {
             val hDp = opt.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 0).let { if (it > 0) it else 230 }
             val density = c.resources.displayMetrics.density
 
-            val raw = c.getSharedPreferences("sched", Context.MODE_PRIVATE).getString("json", null)
+            val prefs = c.getSharedPreferences("sched", Context.MODE_PRIVATE)
+            val raw = prefs.getString("json", null)
+            val fx = prefs.getString("wfx", null) ?: ""
+            val bgFile = java.io.File(c.filesDir, "widget_bg.jpg")
+            val bgPath = if (bgFile.exists()) bgFile.absolutePath else ""
             val now = System.currentTimeMillis()
             val offset = TimeZone.getDefault().getOffset(now)
 
             // Python рисует всё
             val scene = python(c).getModule("design")
-                .callAttr("render", raw, now, offset, wDp, hDp, density.toDouble())
+                .callAttr("render", raw, now, offset, wDp, hDp, density.toDouble(), bgPath, fx)
             val meta = JSONObject(scene.callAttr("__getitem__", "meta").toString())
             val bitmaps: List<Bitmap> = scene.callAttr("__getitem__", "png")!!.asList().map {
                 val b = it.toJava(ByteArray::class.java)

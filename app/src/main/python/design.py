@@ -7,6 +7,7 @@ import io
 import json
 import math
 
+import bgimg
 import dots
 import week
 
@@ -76,19 +77,32 @@ def _situation(seg, ms, tomorrow):
         s["prev"] = _prev_text(None, False)
         s["next"] = _next_text(seg[0], "в " + week.hm(seg[0].a))
     else:
-        # уроки кончились: показываем расписание следующего дня
-        s["prog"] = 1.0
         coming = [y for y in tomorrow if y.lesson]
-        first = coming[0]
-        s["label"] = "УРОКИ ЗАКОНЧИЛИСЬ"
-        s["name"] = "Уроки закончились!"
+        first = coming[0] if coming else None
         last = next((y for y in reversed(seg) if y.lesson), None)
-        s["prev"] = _prev_text(last, False)
-        s["next"] = _next_text(first, "завтра в " + week.hm(first.a))
+        if not seg:
+            # на сегодня в расписании ничего нет
+            s["prev"] = _prev_text(None, False)
+            if first:
+                s["label"] = "СЕГОДНЯ УРОКОВ НЕТ"
+                s["name"] = "Уроков нет!"
+                s["next"] = _next_text(first, "завтра в " + week.hm(first.a))
+            else:
+                s["label"] = "РАСПИСАНИЕ ПУСТО"
+                s["name"] = "Добавь уроки"
+                s["meta"] = "в приложении"
+                s["next"] = ("ДАЛЬШЕ", "пока ничего")
+        else:
+            # уроки кончились: показываем расписание следующего дня
+            s["prog"] = 1.0
+            s["label"] = "УРОКИ ЗАКОНЧИЛИСЬ"
+            s["name"] = "Уроки закончились!"
+            s["prev"] = _prev_text(last, False)
+            s["next"] = _next_text(first, "завтра в " + week.hm(first.a)) if first else ("ДАЛЬШЕ", "завтра уроков нет")
     return s
 
 
-def render(raw, now_ms, offset_ms, w_dp, h_dp, density):
+def render(raw, now_ms, offset_ms, w_dp, h_dp, density, bg_path="", fx_json=""):
     """raw: сохранённое расписание (JSON или None); now_ms: Unix-время в мс;
     offset_ms: смещение часового пояса; w_dp/h_dp: размер виджета; density: плотность экрана.
 
@@ -107,6 +121,15 @@ def render(raw, now_ms, offset_ms, w_dp, h_dp, density):
     png = _Pngs()
     images, frames = {}, {}
     show, hide = [], []
+
+    # свой фон виджета (если выбран)
+    bg = bgimg.make(bg_path, fx_json, float(w_dp) * d, float(h_dp) * d, d)
+    if bg is not None:
+        images["w_bg"] = len(png.data)
+        png.data.append(bg)
+        show += ["w_bg", "w_border"]
+    else:
+        hide += ["w_bg", "w_border"]
 
     images["w_label"] = png.add(dots.text(s["label"], 7, 1.9 * sc * d, 140, (inner - 85.0) * d))
     if s["pill"]:
