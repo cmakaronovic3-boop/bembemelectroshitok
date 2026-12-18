@@ -103,7 +103,7 @@ function drops(d,win){
  if(more){x.textAlign='left';x.fillText('и ещё '+more,4,H-6)}
 }
 function frames(){const out=[];document.querySelectorAll('.views iframe.active').forEach(f=>{try{out.push([f.contentDocument,f.contentWindow])}catch(e){}});return out}
-setInterval(()=>{if(document.hidden)return;frames().forEach(([d,w])=>{if(!d||!d.body)return;try{strip(d);drops(d,w)}catch(e){}})},130);
+setInterval(()=>{if(document.hidden)return;frames().forEach(([d,w])=>{if(!d||!d.body)return;try{strip(d);drops(d,w)}catch(e){}})},200);
 })();
 </script>
 <meta charset="utf-8">
@@ -710,9 +710,9 @@ document.querySelectorAll('.views iframe').forEach(f=>{const hk=()=>{try{hookTap
 
 /* цикл */
 let layers=[];
-function rebuild(){layers=[];for(const id of S.bgs){const B=BG[id];if(!B||id==='none')continue;parts=[];mx=null;if(B.init)B.init();if(B.make){const n=Math.round(B.n()*S.amount*.7);for(let i=0;i<n;i++){const p={};B.make(p,true);parts.push(p)}}layers.push({B,parts,mx})}parts=[];mx=null}
+function rebuild(){layers=[];for(const id of S.bgs){const B=BG[id];if(!B||id==='none')continue;parts=[];mx=null;if(B.init)B.init();if(B.make){const n=Math.round(B.n()*S.amount*.4);for(let i=0;i<n;i++){const p={};B.make(p,true);parts.push(p)}}layers.push({B,parts,mx})}parts=[];mx=null}
 function resize(){dpr=1;w=innerWidth;h=innerHeight;cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);cv.style.width=w+'px';cv.style.height=h+'px';cv.style.opacity=1;ctx.setTransform(dpr,0,0,dpr,0,0);rebuild()}
-function frame(t){if(t-last<(window.__lite?(window.__lite>1?250:90):55)){raf=requestAnimationFrame(frame);return}const d0=Math.min((t-last)||16,40)/16;last=t;const d=d0*S.speed;clk+=d;ctx.clearRect(0,0,w,h);
+function frame(t){if(t-last<(window.__lite?(window.__lite>1?250:80):55)){raf=requestAnimationFrame(frame);return}const d0=Math.min((t-last)||16,40)/16;last=t;const d=d0*S.speed;clk+=d;ctx.clearRect(0,0,w,h);
  for(const L of layers){const B=L.B;parts=L.parts;mx=L.mx;ctx.globalAlpha=S.opacity;ctx.globalCompositeOperation='source-over';
   try{if(B.pre)B.pre(d);if(B.frame)B.frame(d);else for(const p of parts){if(B.step(p,d)===false)B.make(p,false);B.draw(p)}}catch(e){console.error(e)}}
  ctx.globalAlpha=1;if(S.drift)drawDrift(d);if(S.garland)drawGarland();if(bursts.length)drawBursts(d0);raf=requestAnimationFrame(frame)}
@@ -933,7 +933,7 @@ html.ny .logo{background:linear-gradient(135deg,#e23a58,#a3152f 55%,#1f6b55)!imp
 .logo.ny-pop{animation:nyPop .9s ${E}}
 @keyframes nyPop{from{transform:scale(.3) rotate(-120deg);opacity:0}to{transform:none;opacity:1}}
 html.ny .kicker{color:#f6d98a!important}
-html.ny h1{background:linear-gradient(90deg,#fff6d8,#f6d98a,#ff8fa3,#f6d98a,#fff6d8);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent!important;-webkit-text-fill-color:transparent;text-shadow:none!important;filter:drop-shadow(0 0 14px #f6d98a55);animation:nyShim 7s steps(24) infinite}
+html.ny h1{background:linear-gradient(90deg,#fff6d8,#f6d98a,#ff8fa3,#f6d98a,#fff6d8);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent!important;-webkit-text-fill-color:transparent;text-shadow:none!important;filter:drop-shadow(0 0 14px #f6d98a55);animation:nyShim 7s steps(8) infinite}
 @keyframes nyShim{to{background-position:-300% 0}}
 html.ny .tab{background:linear-gradient(135deg,#ffffff16,#ffffff06)!important;border-color:#f6d98a44!important;color:#f7f3e8!important}
 html.ny .tab.active{background:linear-gradient(110deg,#d12a49,#7d1228)!important;border-color:#f6d98a!important;color:#fff!important;box-shadow:0 6px 22px #c8213f66,0 0 0 1px #f6d98a55 inset!important}
@@ -1328,9 +1328,9 @@ let n=0;const iv=setInterval(()=>{const p=document.querySelector('.fx-panel');
 </script>
 <script id="shp-gov">
 (()=>{'use strict';
- let lvl=0,last=0,acc=0,n=0;const t0=performance.now();
+ let lvl=1,last=0,acc=0,n=0;const t0=performance.now();
  const CSS='html[data-lite] .shell{animation:none!important}'+
-  'html[data-lite] *,html[data-lite] *::before,html[data-lite] *::after{animation-iteration-count:1!important;text-shadow:none!important}'+
+  'html[data-lite] *,html[data-lite] *::before,html[data-lite] *::after{animation-iteration-count:1!important;text-shadow:none!important;box-shadow:none!important;filter:none!important}'+
   'html[data-lite="2"] *,html[data-lite="2"] *::before,html[data-lite="2"] *::after{animation-duration:.01s!important;animation-delay:0s!important;box-shadow:none!important;filter:none!important;transition-duration:.1s!important}'+
   'html[data-lite="2"] #snow{display:none!important}';
  function put(doc){try{const r=doc.documentElement;r.setAttribute('data-lite',lvl);if(!doc.getElementById('shpLite')){const s=doc.createElement('style');s.id='shpLite';s.textContent=CSS;(doc.head||r).appendChild(s)}}catch(e){}}
@@ -1341,11 +1341,12 @@ let n=0;const iv=setInterval(()=>{const p=document.querySelector('.fx-panel');
   else{
    if(last){const d=t-last;if(d<250){acc+=d;n++}}
    last=t;
-   if(n>=90&&t-t0>4000){const avg=acc/n;acc=0;n=0;if(avg>40&&lvl<2)set(2);else if(avg>26&&lvl<1)set(1)}
+   if(n>=90&&t-t0>4000){const avg=acc/n;acc=0;n=0;if(avg>28&&lvl<2)set(2)}
   }
   requestAnimationFrame(loop)}
  requestAnimationFrame(loop);
- setInterval(()=>{if(lvl)push()},1500);
+ set(1);
+ setInterval(push,700);
 })();
 </script>
 </body>
