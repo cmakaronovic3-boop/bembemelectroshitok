@@ -5,6 +5,7 @@ import android.app.Activity
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import android.provider.Settings
 import android.util.Base64
 import android.os.Bundle
 import android.webkit.JavascriptInterface
@@ -14,6 +15,7 @@ import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
 import android.webkit.WebView
 import android.webkit.WebViewClient
+import androidx.core.content.FileProvider
 import androidx.webkit.WebViewAssetLoader
 import org.json.JSONObject
 import java.io.File
@@ -57,6 +59,56 @@ class Bridge(private val ctx: Context) {
     } catch (e: Throwable) {
         "{}"
     }
+
+    private val b11Pkg = "com.viktor.dnevnik.school"
+    private val b11Asset = "base11.apk"
+
+    private fun b11Installed(): Boolean = try {
+        ctx.packageManager.getPackageInfo(b11Pkg, 0); true
+    } catch (e: Throwable) { false }
+
+    private fun b11HasAsset(): Boolean = try {
+        ctx.assets.open(b11Asset).close(); true
+    } catch (e: Throwable) { false }
+
+    /** installed / ready (APK лежит в assets) / missing */
+    @JavascriptInterface
+    fun base11State(): String = when {
+        b11Installed() -> "installed"
+        b11HasAsset() -> "ready"
+        else -> "missing"
+    }
+
+    @JavascriptInterface
+    fun base11Open(): Boolean = try {
+        val it = ctx.packageManager.getLaunchIntentForPackage(b11Pkg) ?: return false
+        it.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        ctx.startActivity(it)
+        true
+    } catch (e: Throwable) { false }
+
+    @JavascriptInterface
+    fun base11Install(): String = try {
+        if (!b11HasAsset()) {
+            "missing"
+        } else if (!ctx.packageManager.canRequestPackageInstalls()) {
+            ctx.startActivity(
+                Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:" + ctx.packageName))
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            )
+            "permission"
+        } else {
+            val f = File(ctx.cacheDir, "base11.apk")
+            ctx.assets.open(b11Asset).use { i -> f.outputStream().use { o -> i.copyTo(o) } }
+            val uri = FileProvider.getUriForFile(ctx, ctx.packageName + ".fileprovider", f)
+            ctx.startActivity(
+                Intent(Intent.ACTION_VIEW)
+                    .setDataAndType(uri, "application/vnd.android.package-archive")
+                    .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
+            )
+            "started"
+        }
+    } catch (e: Throwable) { "error" }
 }
 
 class MainActivity : Activity() {
